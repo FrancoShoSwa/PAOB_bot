@@ -60,7 +60,7 @@ for url in PRODOTTI:
         voce = stato.get(url)
         if not isinstance(voce, dict):
             voce = {"inviati": 0, "ultimo": 0}
-        if voce["inviati"] < 3 and time.time() - voce["ultimo"] >= 14 * 60:
+        if voce["inviati"] < 3 and time.time() - voce["ultimo"] >= 9 * 60:
             invia(f"🎮 Disponibile a {prezzo:.2f} €\n{titolo}\n{url}")
             stato[url] = {"inviati": voce["inviati"] + 1, "ultimo": time.time()}
     except Exception as e:
