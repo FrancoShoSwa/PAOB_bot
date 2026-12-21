@@ -20,3 +20,10 @@ jobs:
           git config user.email "ps5-bot@users.noreply.github.com"
           git add stato.json
           git diff --cached --quiet || (git commit -m "Aggiorna stato" && git push)
+      - if: failure()
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS "https://api.telegram.org/bot$TOKEN/sendMessage" \
+            -d chat_id="$CHAT" -d text="⚠️ Il bot PS5 ha avuto un errore: controlla GitHub Actions"
