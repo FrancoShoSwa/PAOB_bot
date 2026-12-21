@@ -1,6 +1,8 @@
 name: PS5 check
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 concurrency: ps5-check
 jobs:
   controllo:
