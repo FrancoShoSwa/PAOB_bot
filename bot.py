@@ -1,6 +1,6 @@
 import html, json, os, re, urllib.parse, urllib.request
 
-PREZZO_MAX = 300
+PREZZO_MAX = 700
 FILE_STATO = "stato.json"
 
 with open("link.txt", encoding="utf-8") as f:
