@@ -32,6 +32,7 @@ def controlla(url):
               if str(o.get("availability", "")).endswith("InStock")]
     t = re.search(r"<title[^>]*>(.*?)</title>", pagina, re.S | re.I)
     testo = html.unescape(pagina).lower().replace("’", "'")
+    print("DEBUG", [o.get("availability") for o in trovate], testo.count("non disponibile per l'acquisto"), testo.count("aggiungi al carrello"))
     if "playstation.com" in url and "non disponibile per l'acquisto" in testo:
         prezzi = []
     titolo = html.unescape(t.group(1).strip()) if t else "PS5"
