@@ -1,9 +1,22 @@
 name: PS5 check
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+permissions:
+  contents: write
+concurrency: ps5-check
 jobs:
-  test:
+  controllo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: python3 test.py
+      - run: python3 bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - run: |
+          git config user.name "ps5-bot"
+          git config user.email "ps5-bot@users.noreply.github.com"
+          git add stato.json
+          git diff --cached --quiet || (git commit -m "Aggiorna stato" && git push)
