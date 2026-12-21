@@ -1,4 +1,4 @@
-import html, json, os, re, urllib.parse, urllib.request
+import html, json, os, re, time, urllib.parse, urllib.request
 
 PREZZO_MAX = 700
 
@@ -42,16 +42,32 @@ def invia(messaggio):
     urllib.request.urlopen(url, data=dati, timeout=20).close()
 
 errori = 0
+try:
+    with open("stato.json") as f:
+        stato = json.load(f)
+except (FileNotFoundError, ValueError):
+    stato = {}
+
+errori = 0
 for url in PRODOTTI:
     try:
         titolo, prezzo = controlla(url)
         print(prezzo, url)
-        if prezzo is not None and prezzo <= PREZZO_MAX:
-            for n in range(3):
-                invia(f"🎮 Disponibile a {prezzo:.2f} €\n{titolo}\n{url}")
+        if prezzo is None or prezzo > PREZZO_MAX:
+            stato.pop(url, None)
+            continue
+        voce = stato.get(url)
+        if not isinstance(voce, dict):
+            voce = {"inviati": 0, "ultimo": 0}
+        if voce["inviati"] < 3 and time.time() - voce["ultimo"] >= 14 * 60:
+            invia(f"🎮 Disponibile a {prezzo:.2f} €\n{titolo}\n{url}")
+            stato[url] = {"inviati": voce["inviati"] + 1, "ultimo": time.time()}
     except Exception as e:
         errori += 1
         print("ERRORE", url, e)
+
+with open("stato.json", "w") as f:
+    json.dump(stato, f, indent=2)
 
 if errori == len(PRODOTTI):
     raise SystemExit("Tutti i controlli sono falliti")
