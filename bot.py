@@ -1,11 +1,10 @@
 import html, json, os, re, urllib.parse, urllib.request
 
 PREZZO_MAX = 700
-FILE_STATO = "stato.json"
 
 with open("link.txt", encoding="utf-8") as f:
     PRODOTTI = [riga.strip() for riga in f if riga.strip().startswith("http")]
-    
+
 def offerte(nodo):
     if isinstance(nodo, dict):
         if "price" in nodo or "lowPrice" in nodo:
@@ -30,43 +29,29 @@ def controlla(url):
         raise ValueError("nessun dato strutturato")
     prezzi = [float(o.get("price", o.get("lowPrice"))) for o in trovate
               if str(o.get("availability", "")).endswith("InStock")]
-    t = re.search(r"<title[^>]*>(.*?)</title>", pagina, re.S | re.I)
-    testo = html.unescape(pagina).lower().replace("’", "'")
-    testo = html.unescape(pagina).lower().replace("’", "'")
+    testo = html.unescape(pagina).lower()
     if "playstation.com" in url and "aggiungi al carrello" not in testo:
         prezzi = []
+    t = re.search(r"<title[^>]*>(.*?)</title>", pagina, re.S | re.I)
     titolo = html.unescape(t.group(1).strip()) if t else "PS5"
     return titolo, min(prezzi, default=None)
 
-def invia(testo):
+def invia(messaggio):
     url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_TOKEN']}/sendMessage"
-    dati = urllib.parse.urlencode({"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": testo}).encode()
+    dati = urllib.parse.urlencode({"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": messaggio}).encode()
     urllib.request.urlopen(url, data=dati, timeout=20).close()
 
-try:
-    with open(FILE_STATO) as f:
-        stato = json.load(f)
-except FileNotFoundError:
-    stato = {}
-
 errori = 0
-lista = list(dict.fromkeys(PRODOTTI))
-for url in lista:
+for url in PRODOTTI:
     try:
         titolo, prezzo = controlla(url)
         print(prezzo, url)
         if prezzo is not None and prezzo <= PREZZO_MAX:
-            if url not in stato or prezzo < stato[url]:
+            for n in range(3):
                 invia(f"🎮 Disponibile a {prezzo:.2f} €\n{titolo}\n{url}")
-            stato[url] = prezzo
-        else:
-            stato.pop(url, None)
     except Exception as e:
         errori += 1
         print("ERRORE", url, e)
 
-with open(FILE_STATO, "w") as f:
-    json.dump(stato, f, indent=2)
-
-if errori == len(lista):
+if errori == len(PRODOTTI):
     raise SystemExit("Tutti i controlli sono falliti")
