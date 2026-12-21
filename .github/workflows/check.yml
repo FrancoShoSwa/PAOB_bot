@@ -9,5 +9,5 @@ jobs:
           TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          curl --fail -s "https://api.telegram.org/bot$TOKEN/sendMessage" \
+          curl --fail-with-body -sS "https://api.telegram.org/bot$TOKEN/sendMessage" \
             -d chat_id="$CHAT" -d text="Il bot funziona dal cloud!"
