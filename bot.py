@@ -48,7 +48,7 @@ try:
 except (FileNotFoundError, ValueError):
     stato = {}
 
-errori = 0
+errori = []
 for url in PRODOTTI:
     try:
         titolo, prezzo = controlla(url)
@@ -63,11 +63,14 @@ for url in PRODOTTI:
             invia(f"🎮 Disponibile a {prezzo:.2f} €\n{titolo}\n{url}")
             stato[url] = {"inviati": voce["inviati"] + 1, "ultimo": time.time()}
     except Exception as e:
-        errori += 1
+        errori.append(url)
         print("ERRORE", url, e)
+
+if set(errori) - set(stato.get("errori", [])):
+    n = len(errori)
+    frase = "link non è leggibile" if n == 1 else "link non sono leggibili"
+    invia(f"⚠️ {n} {frase}: controlla il log su GitHub")
+stato["errori"] = errori
 
 with open("stato.json", "w") as f:
     json.dump(stato, f, indent=2)
-
-if errori == len(PRODOTTI):
-    raise SystemExit("Tutti i controlli sono falliti")
