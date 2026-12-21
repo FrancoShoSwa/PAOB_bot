@@ -1,6 +1,14 @@
 import html, json, os, re, time, urllib.parse, urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 PREZZO_MAX = 700
+
+adesso = datetime.now(ZoneInfo("Europe/Rome"))
+if adesso.hour >= 9 and stato.get("vivo") != str(adesso.date()):
+    letti = len(PRODOTTI) - len(errori)
+    invia(f"✅ Il bot è attivo: letti {letti} link su {len(PRODOTTI)}")
+    stato["vivo"] = str(adesso.date())
 
 with open("link.txt", encoding="utf-8") as f:
     PRODOTTI = [riga.strip() for riga in f if riga.strip().startswith("http")]
