@@ -53,8 +53,8 @@ def controlla(url):
     t = re.search(r"<title[^>]*>(.*?)</title>", pagina, re.S | re.I)
     testo = html.unescape(pagina).lower().replace("’", "'")
     if "playstation.com" in url and "non disponibile per l'acquisto" in testo:
-    prezzi = []
-    titolo = html.unescape(t.group(1).strip()) if t else "PS5"
+        prezzi = []
+        titolo = html.unescape(t.group(1).strip()) if t else "PS5"
     return titolo, min(prezzi, default=None)
 
 def invia(testo):
